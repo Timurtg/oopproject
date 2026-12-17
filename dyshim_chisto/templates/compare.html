@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Сравнение городов — Дышим чисто{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Сравнение городов</h1>
+    <form method="post" action="/refresh">
+        <button class="btn btn-success" type="submit">Обновить данные</button>
+    </form>
+</div>
+
+{% if cards %}
+{% if chart %}
+<img class="img-fluid rounded border bg-white mb-4" src="/static/generated/{{ chart }}?v={{ stamp }}"
+     alt="PM2.5 по городам">
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead class="table-light">
+            <tr><th>#</th><th>Город</th><th>PM2.5, мкг/м³</th><th>AQI</th><th>Оценка</th><th>Замер</th></tr>
+        </thead>
+        <tbody>
+            {% for card in cards %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="/city/{{ card.id }}">{{ card.name }}</a></td>
+                <td>{{ card.pm25_plain }}</td>
+                <td><span class="badge text-bg-{{ card.color }}">{{ card.aqi_text }}</span></td>
+                <td>{{ card.title }}</td>
+                <td class="text-muted">{{ card.updated }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="text-muted small">Города отсортированы по PM2.5: сверху самый загрязнённый воздух.</p>
+{% else %}
+<div class="alert alert-info">Для сравнения нужны замеры хотя бы по одному городу. Добавьте города на главной странице и нажмите «Обновить данные».</div>
+{% endif %}
+
+{% if without_data %}
+<p class="text-muted">Пока нет данных:
+    {% for card in without_data %}{{ card.name }}{% if not loop.last %}, {% endif %}{% endfor %}.
+</p>
+{% endif %}
+{% endblock %}

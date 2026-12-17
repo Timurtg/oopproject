@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ city.name }} — Дышим чисто{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">{{ city.name }}</h1>
+        <div class="text-muted">{{ city.region }}</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="/">К списку городов</a>
+</div>
+
+{% if error %}
+<div class="alert alert-warning">
+    Не удалось получить свежие данные: {{ error }}.
+    {% if card.has_data %}Показан последний сохранённый замер.{% else %}Сохранённых замеров пока нет.{% endif %}
+</div>
+{% endif %}
+
+{% if card.has_data %}
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card city-card text-bg-{{ card.color }} h-100">
+            <div class="card-body">
+                <div>Индекс качества воздуха (US AQI)</div>
+                <div class="big-number">{{ card.aqi_text }}</div>
+                <div class="fs-4 mb-2">{{ card.title }}</div>
+                <p class="mb-0">{{ card.advice }}</p>
+            </div>
+            <div class="card-footer small">Замер: {{ card.updated }} (местное время города)</div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-2">
+            {% for label, value in card.metrics %}
+            <div class="col-6 col-md-4">
+                <div class="card card-body py-2 h-100">
+                    <div class="text-muted small">{{ label }}</div>
+                    <div class="fw-semibold">{{ value }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <p class="mt-3 mb-1">PM2.5 сейчас {{ card.who_text }}
+            ({{ who_day }} мкг/м³).</p>
+
+        <form class="row g-2 align-items-center mt-1" method="post" action="/city/{{ card.id }}/threshold">
+            <div class="col-auto"><label class="col-form-label" for="threshold">Предупреждать, если PM2.5 выше:</label></div>
+            <div class="col-auto">
+                <input class="form-control" id="threshold" type="number" name="threshold"
+                       min="1" max="500" step="0.5" value="{{ '%g'|format(card.alert_pm25) }}" required>
+            </div>
+            <div class="col-auto"><button class="btn btn-outline-success" type="submit">Сохранить порог</button></div>
+        </form>
+        {% if card.over_alert %}
+        <div class="alert alert-danger mt-3 mb-0">PM2.5 выше порога ({{ card.alert_text }} мкг/м³).</div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">Данных по этому городу пока нет. Обновите страницу, когда сервис станет доступен.</div>
+{% endif %}
+
+{% if chart %}
+<h2 class="h4">Как меняется воздух</h2>
+<img class="img-fluid rounded border bg-white mb-4" src="/static/generated/{{ chart }}?v={{ stamp }}"
+     alt="График PM2.5: прошлые часы и прогноз">
+{% endif %}
+
+{% if forecast %}
+<h2 class="h4">Когда лучше гулять</h2>
+<p class="text-muted">Прогноз строит не сайт, а модель CAMS: Open-Meteo отдаёт её почасовой прогноз.
+    Из него берутся ближайшие 24 часа и выбираются три часа с самым низким PM2.5 между {{ walk_from }}:00 и {{ walk_to }}:00.</p>
+{% if best_hours %}
+<p>Лучшие часы:
+    {% for row in best_hours %}
+    <span class="badge text-bg-success fs-6">{{ row.label }} ({{ row.pm25_text }} мкг/м³)</span>
+    {% endfor %}
+</p>
+{% endif %}
+<div class="table-responsive scroll-box mb-4">
+    <table class="table table-sm table-hover bg-white mb-0">
+        <thead class="table-light">
+            <tr><th>Дата и время</th><th>PM2.5, мкг/м³</th><th>AQI</th></tr>
+        </thead>
+        <tbody>
+            {% for row in forecast %}
+            <tr {% if row.time in best_times %}class="table-success"{% endif %}>
+                <td>{{ row.label }}</td>
+                <td>{{ row.pm25_text }}</td>
+                <td><span class="badge text-bg-{{ row.color }}">{{ row.aqi_text }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if history %}
+<h2 class="h4">Сохранённые замеры</h2>
+<p class="text-muted">Сайт запоминает данные при каждом обновлении, поэтому здесь они копятся со временем.</p>
+<div class="table-responsive mb-3">
+    <table class="table table-sm bg-white">
+        <thead class="table-light">
+            <tr><th>Замер</th><th>PM2.5</th><th>AQI</th><th>Температура, °C</th><th>Ветер, м/с</th></tr>
+        </thead>
+        <tbody>
+            {% for row in history %}
+            <tr>
+                <td>{{ row.short_time }}</td>
+                <td>{{ row.pm25_text }}</td>
+                <td><span class="badge text-bg-{{ row.color }}">{{ row.aqi_text }}</span></td>
+                <td>{{ row.temp_text }}</td>
+                <td>{{ row.wind_text }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="d-flex gap-2 mb-4">
+    <a class="btn btn-outline-primary" href="/city/{{ city.id }}/export/csv">Скачать CSV</a>
+    <a class="btn btn-outline-primary" href="/city/{{ city.id }}/export/json">Скачать JSON</a>
+</div>
+{% endif %}
+
+<form method="post" action="/city/{{ city.id }}/delete">
+    <button class="btn btn-outline-danger" type="submit"
+            onclick="return confirm('Удалить город вместе с историей замеров?')">Удалить город</button>
+</form>
+{% endblock %}

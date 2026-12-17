@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Поиск города — Дышим чисто{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-1">Поиск города</h1>
+<p class="text-muted">Поиск идёт среди российских городов.</p>
+
+<form class="row g-2 mb-4" method="get" action="/search">
+    <div class="col-sm-8 col-md-6">
+        <input class="form-control" type="search" name="q" value="{{ q }}" placeholder="Например, Уфа" required>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-success" type="submit">Найти</button>
+    </div>
+</form>
+
+{% if error %}
+<div class="alert alert-warning">{{ error }}</div>
+{% elif q and not results %}
+<div class="alert alert-info">По запросу «{{ q }}» ничего не найдено. Проверьте написание названия.</div>
+{% endif %}
+
+{% if results %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle bg-white">
+        <thead>
+            <tr><th>Город</th><th>Регион</th><th>Страна</th><th>Координаты</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for item in results %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.region }}</td>
+                <td>{{ item.country }}</td>
+                <td>{{ item.latitude }}, {{ item.longitude }}</td>
+                <td>
+                    <form method="post" action="/cities/add">
+                        <input type="hidden" name="name" value="{{ item.name }}">
+                        <input type="hidden" name="country" value="{{ item.country }}">
+                        <input type="hidden" name="region" value="{{ item.region }}">
+                        <input type="hidden" name="latitude" value="{{ item.latitude }}">
+                        <input type="hidden" name="longitude" value="{{ item.longitude }}">
+                        <button class="btn btn-success btn-sm" type="submit">Добавить в список</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

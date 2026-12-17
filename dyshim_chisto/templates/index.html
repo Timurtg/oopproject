@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Города — Дышим чисто{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Города</h1>
+    <div class="d-flex gap-2">
+        <form method="post" action="/refresh">
+            <button class="btn btn-success" type="submit">Обновить данные</button>
+        </form>
+        <a class="btn btn-outline-success" href="/compare">Сравнить города</a>
+    </div>
+</div>
+
+{% if alerts %}
+<div class="alert alert-danger">
+    <strong>PM2.5 выше порога:</strong>
+    {% for card in alerts %}
+    <a class="alert-link" href="/city/{{ card.id }}">{{ card.name }}</a> ({{ card.pm25_text }}){% if not loop.last %}, {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if cards %}
+<div class="row g-3">
+    {% for card in cards %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card city-card shadow-sm h-100">
+            <div class="card-header text-bg-{{ card.color }} d-flex justify-content-between align-items-center">
+                <strong>{{ card.name }}</strong>
+                <span>AQI {{ card.aqi_text }}</span>
+            </div>
+            <div class="card-body">
+                <div class="fs-5">{{ card.title }}</div>
+                <div>PM2.5: <strong>{{ card.pm25_text }}</strong>
+                    {% if card.over_alert %}
+                    <span class="badge text-bg-danger">выше порога {{ card.alert_text }}</span>
+                    {% endif %}
+                </div>
+                <div class="text-muted small mt-2">Замер: {{ card.updated }}</div>
+            </div>
+            <div class="card-footer bg-white d-flex gap-2">
+                <a class="btn btn-primary btn-sm" href="/city/{{ card.id }}">Подробнее</a>
+                <form method="post" action="/city/{{ card.id }}/delete">
+                    <button class="btn btn-outline-danger btn-sm" type="submit"
+                            onclick="return confirm('Удалить город вместе с историей замеров?')">Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<p class="text-muted small mt-3">Показаны последние сохранённые замеры. Всего городов: {{ cards | length }} из {{ max_cities }}.
+    Источник обновляет данные раз в час.</p>
+{% else %}
+<div class="card card-body text-center py-5">
+    <h2 class="h4">Список городов пока пуст</h2>
+    <p class="text-muted">Найдите свой город через поиск наверху или добавьте сразу 15 городов из анализа данных.</p>
+    <form method="post" action="/cities/add-defaults">
+        <button class="btn btn-success" type="submit">Добавить 15 городов</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

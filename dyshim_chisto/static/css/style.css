@@ -1,0 +1,32 @@
+body {
+    background: #f3f6f4;
+    color: #1f2d27;
+}
+
+/* цвета категорий качества воздуха, которых нет в Bootstrap */
+.text-bg-orange {
+    background-color: #fd7e14 !important;
+    color: #000 !important;
+}
+
+.text-bg-purple {
+    background-color: #7b3fa0 !important;
+    color: #fff !important;
+}
+
+.scroll-box {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.city-card {
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.big-number {
+    font-size: 4.5rem;
+    line-height: 1;
+    font-weight: 700;
+}
