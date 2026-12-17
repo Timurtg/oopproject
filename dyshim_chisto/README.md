@@ -8,7 +8,7 @@ US AQI, PM2.5, PM10, NO₂, озон), температуру и ветер, а 
 выше заданного порога. Данные берутся из Open-Meteo, ключ не нужен.
 
 Анализ данных, лежит в ноутбуке
-[analysis_dyshim_chisto.ipynb](analyz/analysis_dyshim_chisto.ipynb) 
+[analysis_dyshim_chisto.ipynb](/analyz/analysis_dyshim_chisto.ipynb) 
 
 ## Запуск
 
